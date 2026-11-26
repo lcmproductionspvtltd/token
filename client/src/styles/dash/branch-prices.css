@@ -1,0 +1,71 @@
+/* Service form: a price per branch. */
+
+/* Service form: a price per branch */
+.branch-prices {
+  display: grid;
+  gap: 8px;
+}
+.branch-price {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.branch-price span {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.price-varies {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-3, #6b6478);
+  font-weight: 500;
+}
+.field .checks + .checks {
+  margin-top: 8px;
+}
+
+/* Services list: the price is a button – press it to change the price right there. */
+.quick-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin: -4px -8px;
+  border: 1px dashed transparent;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.quick-price svg {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3, #6b6478);
+  opacity: 0.6;
+}
+.quick-price:hover,
+.quick-price:focus-visible {
+  border-color: var(--line);
+  background: var(--brand-wash, #f4effb);
+}
+.quick-price:hover svg {
+  opacity: 1;
+}
+.quick-price-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.quick-price-edit .input {
+  width: 96px;
+  min-height: 32px;
+  padding: 4px 8px;
+  text-align: right;
+}
