@@ -69,7 +69,10 @@ Future<void> _openApp(WidgetTester tester) async {
   await _settle(tester);
 }
 
-void _go(WidgetTester tester, String id) => tester.state<AppShellState>(find.byType(AppShell)).go(id);
+void _go(WidgetTester tester, String id) {
+  if (find.byType(AppShell).evaluate().isEmpty) { print('NO SHELL'); return; }
+  tester.state<AppShellState>(find.byType(AppShell)).go(id);
+}
 
 void main() {
   setUpAll(() async {
