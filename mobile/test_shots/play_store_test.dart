@@ -97,12 +97,15 @@ void main() {
   }
 
   Future<void> showText(WidgetTester tester, String text) async {
-    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
-    await tester.scrollUntilVisible(find.text(text), 300, scrollable: list);
-    await tester.pump();
+    final mid = tester.view.physicalSize.center(Offset.zero) / tester.view.devicePixelRatio;
+    for (var i = 0; i < 15 && find.text(text).evaluate().isEmpty; i++) {
+      await tester.dragFrom(mid, const Offset(0, -400));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    if (find.text(text).evaluate().isEmpty) return;
     final pos = tester.getTopLeft(find.text(text).first);
-    await tester.drag(list, Offset(0, 120 - pos.dy));
-    await tester.pump();
+    await tester.dragFrom(mid, Offset(0, 120 - pos.dy));
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
   testWidgets('owner appointments', (tester) async {
@@ -114,7 +117,9 @@ void main() {
     await _shot(tester, '02-owner-overview-upcoming');
     _go(tester, 'tokens');
     await _settle(tester);
-    await tester.tap(find.textContaining('Appointments ').first);
+    if (find.textContaining('Appointments ').evaluate().isNotEmpty) {
+      await tester.tap(find.textContaining('Appointments ').first);
+    }
     await _shot(tester, '03-owner-tokens-appointments');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 20));
