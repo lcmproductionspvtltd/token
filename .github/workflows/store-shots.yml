@@ -6,7 +6,8 @@
 name: Store screenshots
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [appt-shots]
 
 permissions:
   contents: write # puts the PNGs on a temporary "store-shots" branch (delete it after copying them)
@@ -46,6 +47,7 @@ jobs:
           APP_SECRET="$(openssl rand -hex 32)" PUBLIC_URL=https://bquee.com PUBLIC_HOSTS=127.0.0.1 PORT=3000 NODE_ENV=development node server.js > server.log 2>&1 &
           for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/api/health && break; sleep 1; done
           node scripts/shots-demo-queue.js http://127.0.0.1:3000
+          node scripts/shots-appointments.js http://127.0.0.1:3000
 
       - name: Flutter
         run: |
@@ -56,20 +58,10 @@ jobs:
         working-directory: mobile
         run: |
           flutter pub get
-          for size in android iphone ipad; do
+          for size in android; do
             flutter test test_shots/play_store_test.dart --dart-define=SHOTS_SERVER=http://127.0.0.1:3000 --dart-define=SHOTS_SIZE=$size
           done
           mkdir -p ../shots/biz && cp -R build/shots/* ../shots/biz/
-
-      - name: Screenshots – BQuee (customers)
-        working-directory: customer
-        run: |
-          flutter pub get
-          for size in android iphone ipad; do
-            flutter test test_shots/store_test.dart --dart-define=SHOTS_SERVER=http://127.0.0.1:3000 --dart-define=SHOTS_SIZE=$size
-          done
-          mkdir -p ../shots/customer && cp -R build/shots/* ../shots/customer/
-          find ../shots -name '*.png' | sort
 
       - name: Server log (if something failed)
         if: failure()
@@ -77,15 +69,6 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: store-screenshots
+          name: appt-shots
           path: shots/
 
-      - name: Also on a temporary branch (for downloading with git)
-        run: |
-          mkdir -p /tmp/shots-branch && cp -R shots/* /tmp/shots-branch/
-          cd /tmp/shots-branch
-          git init -q -b store-shots
-          git config user.name "BQuee screenshots"
-          git config user.email "info@bquee.com"
-          git add . && git commit -qm "Store screenshots"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store-shots

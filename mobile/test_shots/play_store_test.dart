@@ -96,43 +96,37 @@ void main() {
     addTearDown(() => debugDisableShadows = true);
   }
 
-  testWidgets('owner screens', (tester) async {
+  Future<void> showText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).first);
+    await tester.pump();
+    final pos = tester.getTopLeft(find.text(text).first);
+    await tester.drag(find.byType(Scrollable).first, Offset(0, 140 - pos.dy));
+    await tester.pump();
+  }
+
+  testWidgets('owner appointments', (tester) async {
     phone(tester);
     await _signIn(tester, 'owner', 'Owner@123');
     await _openApp(tester);
-    await _shot(tester, '01-owner-overview');
+    await _shot(tester, '01-owner-overview-top');
+    await showText(tester, 'Upcoming appointments');
+    await _shot(tester, '02-owner-overview-upcoming');
     _go(tester, 'tokens');
-    await _shot(tester, '02-owner-tokens');
-    _go(tester, 'reports');
-    await _shot(tester, '05-owner-reports');
-    _go(tester, 'services');
-    await _shot(tester, '07-services');
-    // The bell: the owner's real notifications from the server.
-    await tester.runAsync(() async {
-      final feed = await session.api.getJson('/api/notifications');
-      notes.items = feed.l('items');
-      notes.unread = feed.i('unread');
-    });
-    _go(tester, 'overview');
     await _settle(tester);
-    await tester.tap(find.byType(NotesBell).first);
-    await _shot(tester, '08-notifications');
+    await tester.tap(find.textContaining('Appointments ').first);
+    await _shot(tester, '03-owner-tokens-appointments');
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 20)); // lets idle network connections close
+    await tester.pump(const Duration(seconds: 20));
   });
 
-  testWidgets('staff screens', (tester) async {
+  testWidgets('staff appointments', (tester) async {
     phone(tester);
     await _signIn(tester, 'staff', 'Staff@123');
     await _openApp(tester);
-    await _shot(tester, '03-staff-queue');
-    await tester.ensureVisible(find.text('New token for a walk-in'));
-    await tester.pump();
-    await tester.tap(find.text('New token for a walk-in'));
-    await _settle(tester);
-    expect(find.byType(NewTokenScreen), findsOneWidget);
-    await _shot(tester, '04-staff-new-token');
+    await _shot(tester, '04-staff-queue-top');
+    await showText(tester, 'Upcoming appointments');
+    await _shot(tester, '05-staff-upcoming');
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 20)); // lets idle network connections close
+    await tester.pump(const Duration(seconds: 20));
   });
 }
