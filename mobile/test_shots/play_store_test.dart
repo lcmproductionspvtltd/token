@@ -113,14 +113,16 @@ void main() {
     await _signIn(tester, 'owner', 'Owner@123');
     await _openApp(tester);
     await _shot(tester, '01-owner-overview-top');
-    await showText(tester, 'Upcoming appointments');
-    await _shot(tester, '02-owner-overview-upcoming');
     _go(tester, 'tokens');
     await _settle(tester);
     if (find.textContaining('Appointments ').evaluate().isNotEmpty) {
       await tester.tap(find.textContaining('Appointments ').first);
     }
     await _shot(tester, '03-owner-tokens-appointments');
+    _go(tester, 'overview');
+    await _settle(tester);
+    await showText(tester, 'Upcoming appointments');
+    await _shot(tester, '02-owner-overview-upcoming');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 20));
   });
