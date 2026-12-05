@@ -97,10 +97,11 @@ void main() {
   }
 
   Future<void> showText(WidgetTester tester, String text) async {
-    await tester.ensureVisible(find.text(text).first);
+    final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(find.text(text), 300, scrollable: list);
     await tester.pump();
     final pos = tester.getTopLeft(find.text(text).first);
-    await tester.drag(find.byType(Scrollable).first, Offset(0, 140 - pos.dy));
+    await tester.drag(list, Offset(0, 120 - pos.dy));
     await tester.pump();
   }
 
